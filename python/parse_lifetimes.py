@@ -13,6 +13,7 @@ ofmap_offset = 30000000
 trace_list = [  ['ifmap', 'IFMAP_SRAM_TRACE.csv', 'IFMAP_DRAM_TRACE.csv'],
                 ['filter', 'FILTER_SRAM_TRACE.csv', 'FILTER_DRAM_TRACE.csv'],
                 ['ofmap', 'OFMAP_DRAM_TRACE.csv', 'OFMAP_SRAM_TRACE.csv']]
+skip_already_generated = False
 
 def main():
     ## set up
@@ -24,70 +25,20 @@ def main():
     else:
         output_dir = 'output/'
 
-    compute_report = os.path.dirname(src_dir) + '/COMPUTE_REPORT.csv'
-    project_name = os.path.basename(os.path.dirname(src_dir))
-    layer_name = os.path.basename(src_dir)
-    output_folder = output_dir + project_name + '/' + layer_name + '/'
-    output_file = output_folder + layer_name + '_lifetime_data.csv'
-
-    lifetime_lists = {}
-    aggregate_data = {}
-
-    if not os.path.exists(output_folder):
-        os.makedirs(output_folder)
-
-    for root, dirs, files in os.walk(src_dir):
-        if os.path.exists(output_file): # already generated
-            print("# !! Overwriting existing file...")
-
-        if (root != src_dir): # ignore any subfolders in this directory, only care about files in trace_list
-            continue
-
-        for pair in trace_list: # here is where we parse each pair of CSVs
-            read_file = os.path.join(root, pair[1])
-            write_file = os.path.join(root, pair[2])
-
-            if ('FILTER' in read_file):
-                data_type = 'filter'
-                print('# Parsing filter traces...')
-            elif ('IFMAP' in read_file):
-                data_type = 'ifmap'
-                print('# Parsing ifmap traces...')
-            elif ('OFMAP' in read_file):
-                data_type = 'ofmap'
-                print('# Parsing ofmap traces...')
-
-            ## parse
-            sram_read_accesses,sram_read_cycles = create_access_list(read_file, data_type)
-            sram_write_accesses,sram_write_cycles = create_access_list(write_file, data_type)
-            print('# Done extracting access lists')
-
-            ## get aggregate data
-            layer_num = int(re.search(r'layer(\d+)', layer_name).group(1))
-            freq_data = get_freq(compute_report, layer_num, sram_read_cycles, sram_write_cycles)
-            aggregate_data[data_type] = freq_data
-
-            ## calculate lifetimes
-            lifetimes = find_lifetimes(sram_read_accesses, sram_write_accesses)
-            lifetime_lists[data_type] = lifetimes
-            print('# Done finding lifetimes')
-
-    ## format into csv
-    export_lifetimes(lifetime_lists, output_file)
-    print(aggregate_data)
-    print('# Exported csv to ' + output_file)
+    parse_lifetimes(src_dir, output_dir)
 
     return
 
 #######
-# Purpose: same as main(), but used in subcall from run.py
+# Purpose: essentially main() function, used directly in subcall from run.py
 # input: src_dir; output_dir
 # output: dictionary with (data_type, [read_freq, write_freq]) pairs
 #######
 def parse_lifetimes(src_dir, output_dir):
     compute_report = os.path.dirname(src_dir) + '/COMPUTE_REPORT.csv'
-    project_name = os.path.basename(os.path.dirname(src_dir))
+    access_report = os.path.dirname(src_dir) + '/DETAILED_ACCESS_REPORT.csv'
     layer_name = os.path.basename(src_dir)
+    project_name = os.path.basename(os.path.dirname(src_dir))
     output_folder = output_dir + project_name + '/' + layer_name + '/'
     output_file = output_folder + layer_name + '_lifetime_data.csv'
 
@@ -97,12 +48,29 @@ def parse_lifetimes(src_dir, output_dir):
     if not os.path.exists(output_folder):
         os.makedirs(output_folder)
 
-    for root, dirs, files in os.walk(src_dir):
-        if os.path.exists(output_file): # already generated
+    if os.path.exists(output_file): # already generated
+        if skip_already_generated:
+            print("# !! Found existing file, skipping generation...")
+            return
+        else:
             print("# !! Overwriting existing file...")
 
+    for root, dirs, files in os.walk(src_dir):
         if (root != src_dir): # ignore any subfolders in this directory, only care about files in trace_list
             continue
+
+        layer_num = int(re.search(r'layer(\d+)', layer_name).group(1))
+        reads = {"ifmap": 0, "filter": 0, "ofmap": 0}
+        writes = {"ifmap": 0, "filter": 0, "ofmap": 0}
+
+        with open(access_report, 'r') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if int(row["LayerID"]) == layer_num:
+                    reads["ifmap"], writes["ifmap"] = int(row[" SRAM IFMAP Reads"]), int(row[" DRAM IFMAP Reads"])
+                    reads["filter"], writes["filter"] = int(row[" SRAM Filter Reads"]), int(row[" DRAM Filter Reads"])
+                    reads["ofmap"], writes["ofmap"] = int(row[" SRAM OFMAP Writes"]), int(row[" DRAM OFMAP Writes"])
+                    break
 
         for pair in trace_list: # here is where we parse each pair of CSVs
             read_file = os.path.join(root, pair[1])
@@ -124,9 +92,9 @@ def parse_lifetimes(src_dir, output_dir):
             print('# Done extracting access lists')
 
             ## get aggregate data
-            layer_num = int(re.search(r'layer(\d+)', layer_name).group(1))
             freq_data = get_freq(compute_report, layer_num, sram_read_cycles, sram_write_cycles)
             aggregate_data[data_type] = freq_data
+            aggregate_data[data_type] += [reads[data_type], writes[data_type]]
 
             ## calculate lifetimes
             lifetimes = find_lifetimes(sram_read_accesses, sram_write_accesses)
@@ -145,8 +113,7 @@ def parse_lifetimes(src_dir, output_dir):
 # output: dictionary containing (address, [accesses]) pairs; total cycles; read/write cycles
 #######
 def create_access_list(filename, data_type: str):
-    active_cycles = 0
-    ## create dictionary to hold each memory address, and its accesses
+    active_cycles = 0 # for computing r/w frequency later
     accesses = {} # key=address, values=cycle numbers
 
     with open(filename, 'r') as f:
@@ -157,10 +124,6 @@ def create_access_list(filename, data_type: str):
             cycle = int(float(row[0]))
             for addr in row[1:len(row)]:
                 addr_key = int(float(addr)) # gets rid of the unnecessary *.0
-                ###### FOR DEBUG, REMOVE LATER
-                # if (addr_key != 9):
-                #     continue
-                ######
 
                 # filter out false addresses (outside the range of the corresponding buffer)
                 if (addr_key < 0):
@@ -180,7 +143,6 @@ def create_access_list(filename, data_type: str):
 
             if rw_found:
                 active_cycles += 1
-
     return accesses, active_cycles
 
 #######
@@ -203,16 +165,13 @@ def find_lifetimes(reads, writes):
         active_lifetime = False
 
         while (w < len(write_list)):
-            ###### FOR DEBUG, REMOVE LATEr
-            # print('w={}, r={}'.format(w, r))
-            ######
-            if (int(write_list[w]) < int(read_list[r])):
+            if (int(write_list[w]) < int(read_list[r])): # current write is before nearest-future read
                 if (active_lifetime):
                     lifetimes[addr].append(last_read - last_write)
                     active_lifetime = False
                 last_write = write_list[w]
                 w = w+1
-            elif (int(write_list[w]) > int(read_list[r])):
+            elif (int(write_list[w]) >= int(read_list[r])): # current write is after or equal to nearest-future read
                 active_lifetime = True
                 last_read = read_list[r]
                 # if there are no more reads, no more lifetimes to consider
@@ -249,7 +208,7 @@ def export_lifetimes(lifetimes, csvfile):
 # output: list[read_freq, write_freq]
 #######                
 def get_freq(compute_report, layer, read_active_cycles, write_active_cycles):
-    freq_data = [0.0, 0.0]
+    freq_data = [0.0, 0.0] # placeholder values
     total_cycles = 0
 
     with open(compute_report, 'r') as f:
@@ -257,6 +216,7 @@ def get_freq(compute_report, layer, read_active_cycles, write_active_cycles):
         for row in reader:
             if int(row["LayerID"]) == layer:
                 total_cycles = int(row[" Total Cycles"])
+                break
     
     freq_data[0] = 100.0 * (read_active_cycles / (total_cycles * 1.0))
     freq_data[1] = 100.0 * (write_active_cycles / (total_cycles * 1.0))
