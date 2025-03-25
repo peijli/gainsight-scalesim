@@ -30,7 +30,7 @@ def main():
 # input: csv file, output name
 # output: Figure object
 #######
-def graph(csv_file, layer: str):
+def graph(csv_file, layer: str, addt_title: str):
     plot_types = ['ifmap', 'filter', 'ofmap']  # change if less than 3 data buffers; default is ifmap, filter, ofmap
     fig, ax = plt.subplots(len(plot_types), 1, figsize=(10, 5 * len(plot_types)))
 
@@ -47,10 +47,11 @@ def graph(csv_file, layer: str):
 
     ## create histogram
     for i in range(len(plot_types)):
+        ax[i].set_yscale('log')
         ax[i].hist(data[plot_types[i]], bins=np.arange(min(data[plot_types[i]]), max(data[plot_types[i]]) + bin_size, bin_size), edgecolor='black')
         ax[i].set_xlabel("Lifetime (cycles)")
         ax[i].set_ylabel("Frequency")
-        ax[i].set_title(("Scale-sim Data Lifetimes: " + layer + plot_types[i]))
+        ax[i].set_title(("Data Lifetime Frequencies, " + layer + ", " + plot_types[i] + " [" + addt_title + "]"))
 
     # plt.tight_layout()
     fig.subplots_adjust(hspace=0.5)

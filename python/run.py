@@ -12,6 +12,7 @@ import create_graphs
 trace_list = [  ['ifmap', 'IFMAP_SRAM_TRACE.csv', 'IFMAP_DRAM_TRACE.csv'],
                 ['filter', 'FILTER_SRAM_TRACE.csv', 'FILTER_DRAM_TRACE.csv'],
                 ['ofmap', 'OFMAP_DRAM_TRACE.csv', 'OFMAP_SRAM_TRACE.csv']]
+skip_already_done = False
 
 def main():
     ## set up
@@ -37,7 +38,9 @@ def main():
         output_graph = output_subdir + layer_name + '_graph.png'
 
         if os.path.exists(output_graph): # already generated
-            continue
+            if skip_already_done:
+                print("skipping")
+                continue
 
         print('=' * 50)
         print('Working on', layer_name)
@@ -52,7 +55,7 @@ def main():
         get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file) # writes to csv
         
         ## GRAPH
-        fig = create_graphs.graph(lifetime_csv_file, layer_name)
+        fig = create_graphs.graph(lifetime_csv_file, layer_name, project_name)
         fig.savefig(output_graph)
         plt.close()
 
