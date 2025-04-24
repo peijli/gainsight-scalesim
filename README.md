@@ -1,8 +1,10 @@
-# gainsight-scalesim
-This project still in progress.
+# GainSight SCALE-Sim-v2 Backend
+
+This repository is our fork of the SCALE-Sim-v2 project, which is a simulator for evaluating the performance of deep learning accelerators, as a backend for the GainSight profiler.
 
 ## Description
-This repo contains the files to run the scale-sim-v2--based backend for the GainSight profiler. In python/, you will find the relevant scripts that process the data from scale-sim. In scale-sim-v2/ you will find a near-vanilla installation of the scale-sim-v2 project (see Installation for information on necessary changes). For more information on scale-sim, please see the original repo: https://github.com/scalesim-project/scale-sim-v2
+This repo contains the files to run the scale-sim-v2-based backend for the GainSight profiler. In python/, you will find the relevant scripts that process the data from scale-sim. In scale-sim-v2/ you will find a near-vanilla installation of the scale-sim-v2 project (see Installation for information on necessary changes). 
+For more information on scale-sim, please see the original repo: https://github.com/scalesim-project/scale-sim-v2
 
 ## Installation
 Clone the gainsight-scalesim repo:
@@ -28,7 +30,10 @@ python3 setup.py install
 ```
 
 ## Usage
-Before running the data extraction script (run.py), you need to have generated trace CSV files from scale-sim. You can follow the instructions on their page, but the command is also pasted below. I used scale-sim-v2/configs/gainsight.cfg and topologies/gainsight/resnet-50.csv for initial testing. You should change the parameters (PE array size, SRAM size, etc.) in gainsight.cfg for your specific run.
+Before running the data extraction script (run.py), you need to have generated trace CSV files from scale-sim. 
+You can follow the instructions on their page, but the command is also pasted below. 
+We used scale-sim-v2/configs/gainsight.cfg and topologies/gainsight/resnet-50.csv for initial testing. 
+You should change the parameters (PE array size, SRAM size, etc.) in gainsight.cfg for your specific run.
 ```
 python3 <scale_sim_repo_root>/scalesim/scale.py -t <path_to_topology_file> -c <path_to_config_file> -p <path_to_output_directory/>
 ```
@@ -36,4 +41,36 @@ Then you can use run.py as follows to generate data in an output directory of yo
 ```
 cd gainsight-scalesim/python
 python3 run.py -s <path_to_trace_outputs_directory/> -o <path_to_output_directory/>
+```
+
+## Citation
+
+Please cite the following paper if you use the original scale-sim-v2 code:
+```bibtex
+@inproceedings{samajdar2020systematic,
+  title={A systematic methodology for characterizing
+    scalability of DNN accelerators using SCALE-sim},
+  author={Samajdar, Ananda and Joseph, Jan Moritz and
+    Zhu, Yuhao and Whatmough, Paul and Mattina, Matthew
+    and Krishna, Tushar},
+  booktitle={2020 IEEE International Symposium on Performance
+    Analysis of Systems and Software (ISPASS)},
+  pages={58--68},
+  year={2020},
+  organization={IEEE}
+}
+```
+
+If you use the GainSight-specific fork of scale-sim, please cite the following paper:
+
+```bibtex
+@misc{gainsight,
+    title={GainSight: Application-Guided Profiling for Composing Heterogeneous On-Chip Memories in AI Hardware Accelerators}, 
+    author={Peijing Li and Matthew Hung and Yiming Tan and Konstantin Hoßfeld and Jake Cheng Jiajun and Shuhan Liu and Lixian Yan and Xinxin Wang and H. -S. Philip Wong and Thierry Tambe},
+    year={2025},
+    eprint={2504.14866},
+    archivePrefix={arXiv},
+    primaryClass={cs.AR},
+    url={https://doi.org/10.48550/arXiv.2504.14866}, 
+}
 ```
