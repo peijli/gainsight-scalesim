@@ -13,6 +13,8 @@ trace_list = [  ['ifmap', 'IFMAP_SRAM_TRACE.csv', 'IFMAP_DRAM_TRACE.csv'],
                 ['filter', 'FILTER_SRAM_TRACE.csv', 'FILTER_DRAM_TRACE.csv'],
                 ['ofmap', 'OFMAP_DRAM_TRACE.csv', 'OFMAP_SRAM_TRACE.csv']]
 skip_already_done = False
+for_paper = True
+skip_graph = True
 
 def main():
     ## set up
@@ -34,7 +36,10 @@ def main():
         layer_name = os.path.basename(root)
         output_subdir = output_dir + project_name + '/' + layer_name + '/'
         lifetime_csv_file = output_subdir + layer_name + '_lifetime_data.csv' # default from parse_lifetimes.py
-        aggregate_csv_file = output_subdir + layer_name + '_aggregate_data.csv'
+        if for_paper:
+            aggregate_csv_file = output_subdir + layer_name + '_aggregate_data_paper.csv'
+        else:
+            aggregate_csv_file = output_subdir + layer_name + '_aggregate_data.csv'
         output_graph = output_subdir + layer_name + '_graph.png'
 
         if os.path.exists(output_graph): # already generated
@@ -49,15 +54,19 @@ def main():
             os.makedirs(output_subdir)
 
         ## PARSE
-        freq_data = parse_lifetimes.parse_lifetimes(root, output_dir) # writes to csv
+        if not for_paper:
+            freq_data = parse_lifetimes.parse_lifetimes(root, output_dir) # writes to csv
+        else:
+            freq_data = []
 
         ## AGGREGATE
         get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file) # writes to csv
         
         ## GRAPH
-        fig = create_graphs.graph(lifetime_csv_file, layer_name, project_name)
-        fig.savefig(output_graph)
-        plt.close()
+        if not skip_graph:
+            fig = create_graphs.graph(lifetime_csv_file, layer_name, project_name)
+            fig.savefig(output_graph)
+            plt.close()
 
         print('# DONE ALL')
 
@@ -78,7 +87,7 @@ def get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file):
         max="max"
     )
     unique_addresses = df.groupby("data_type")["addr"].nunique()
-
+    num_lifetimes = df['data_type'].value_counts()
     aggregate_data = {
         'ifmap': [],
         'filter': [],
@@ -90,13 +99,18 @@ def get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file):
         aggregate_data[key].append(stats['median'][key])
         aggregate_data[key].append(stats['percentile_90'][key])
         aggregate_data[key].append(stats['max'][key])
-        aggregate_data[key].append(freq_data[key][0])
-        aggregate_data[key].append(freq_data[key][1])
-        aggregate_data[key].append(freq_data[key][2])
-        aggregate_data[key].append(freq_data[key][3])
+        if not for_paper:
+            aggregate_data[key].append(freq_data[key][0])
+            aggregate_data[key].append(freq_data[key][1])
+            aggregate_data[key].append(freq_data[key][2])
+            aggregate_data[key].append(freq_data[key][3])
         aggregate_data[key].append(unique_addresses[key])
+        aggregate_data[key].append(num_lifetimes[key])
 
-    headers = ['subdivision','lifetime avg','lifetime median','lifetime 90th%','lifetime max','read freq','write freq','num reads','num writes','unique addresses']
+    if for_paper:
+        headers = ['subdivision','lifetime avg','lifetime median','lifetime 90th%','lifetime max','unique addresses','num_lifetimes']
+    else:
+        headers = ['subdivision','lifetime avg','lifetime median','lifetime 90th%','lifetime max','read freq','write freq','num reads','num writes','unique addresses','num_lifetimes']
 
     with open(aggregate_csv_file, 'w') as f:
         writer = csv.writer(f, delimiter=',')
