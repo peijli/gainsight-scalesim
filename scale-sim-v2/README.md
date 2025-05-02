@@ -1,11 +1,14 @@
 # Systolic CNN AcceLErator Simulator (SCALE Sim) v2
 
-[![Documentation Status](https://readthedocs.org/projects/scale-sim-project/badge/?version=latest)](https://scale-sim-project.readthedocs.io/en/latest/?badge=latest)
+<!-- [![Documentation Status](https://readthedocs.org/projects/scale-sim-project/badge/?version=latest)](https://scale-sim-project.readthedocs.io/en/latest/?badge=latest) -->
+
+> [!note]
+> This is the original README file for SCALE-Sim v2. Check <https://gainsight.stanford.edu/backend/scale-sim/> for more information on how to use the tool.
 
 SCALE Sim is a simulator for systolic array based accelerators for Convolution, Feed Forward, and any layer that uses GEMMs.
 This is a refreshed version of the simulator with feature enhancements, restructured code to aid feature additions, and ease of distribution.
 
-![scalesim overview](https://github.com/scalesim-project/scale-sim-v2/blob/doc/anand/readme/documentation/resources/scalesim-overview.png "scalesim overview")
+![scalesim overview](https://code.stanford.edu/tambe-lab/gainsight-scalesim/-/raw/main/scale-sim-v2/documentation/resources/scalesim-overview.png "scalesim overview")
 
 The previous version of the simulator can be found [here](https://github.com/ARM-software/SCALE-Sim).
 
@@ -51,7 +54,7 @@ SCALE-Sim uses two input files to run, a configuration file and a topology file.
 The configuration file is used to specify the architecture and run parameters for the simulations.
 The following shows a sample config file:
 
-![sample config](https://github.com/scalesim-project/scale-sim-v2/blob/main/documentation/resources/config-file-example.png "sample config")
+![sample config](https://code.stanford.edu/tambe-lab/gainsight-scalesim/-/raw/main/scale-sim-v2/documentation/resources/config-file-example.png "sample config")
 
 The config file has three sections. The "*general*" section specifies the run name, which is user specific. The "*architecture_presets*" section describes the parameter of the systolic array hardware to simulate.
 The "*run_preset*" section specifies if the simulator should run with user specified bandwidth, or should it calculate the optimal bandwidth for stall free execution.
@@ -62,11 +65,11 @@ The detailed documentation for the config file could be found **here (TBD)**
 
 The topology file is a *CSV* file which decribes the layers of the workload topology. The layers are typically described as convolution layer parameters as shown in the example below.
 
-![sample topo](https://github.com/scalesim-project/scale-sim-v2/blob/main/documentation/resources/topo-file-example.png "sample topo")
+![sample topo](https://code.stanford.edu/tambe-lab/gainsight-scalesim/-/raw/main/scale-sim-v2/documentation/resources/topo-file-example.png "sample topo")
 
 For other layer types, SCALE-Sim also accepts the workload desciption in M, N, K format of the equivalent GEMM operation as shown in the example below.
 
-![sample mnk topo](https://github.com/scalesim-project/scale-sim-v2/blob/doc/anand/readme/documentation/resources/topo-mnk-file-example.png "sample mnk topo")
+![sample mnk topo](https://code.stanford.edu/tambe-lab/gainsight-scalesim/-/raw/main/scale-sim-v2/documentation/resources/topo-mnk-file-example.png "sample mnk topo")
 
 The tool however expects the inputs to be in the convolution format by default. When using the mnk format for input, please specify using the  ```-i gemm``` switch, as shown in the example below.
 
@@ -75,7 +78,7 @@ The tool however expects the inputs to be in the convolution format by default. 
 ### Output
 
 Here is an example output dumped to stdout when running Yolo Tiny (whose configuration is in yolo_tiny.csv):
-![screen_out](https://github.com/scalesim-project/scale-sim-v2/blob/doc/anand/readme/documentation/resources/output.png "std_out")
+![screen_out](https://code.stanford.edu/tambe-lab/gainsight-scalesim/-/raw/main/scale-sim-v2/documentation/resources/output.png "std_out")
 
 Also, the simulator generates read write traces and summary logs at ```<run_dir>/../scalesim_outputs/```. The user can also provide a custom location using ```-p <custom_output_directory>``` when using `scalesim.py` file.
 There are three summary logs:

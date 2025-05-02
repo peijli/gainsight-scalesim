@@ -1,5 +1,8 @@
 # Contributing
 
+> [!tip]
+> Please visit <https://code.stanford.edu/tambe-lab/gainsight/-/blob/master/CONTRIBUTING> if you wish to contribute to the GainSight project's fork of SCALE-Sim.
+
 We are happy for your contributions and would love to merge new features into our stable codebase. To ensure continuity within the project, please consider the following workflow.
 
 When contributing to this repository, please first discuss the change you wish to make via issue,
