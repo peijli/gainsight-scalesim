@@ -13,6 +13,7 @@ trace_list = [  ['ifmap', 'IFMAP_SRAM_TRACE.csv', 'IFMAP_DRAM_TRACE.csv'],
                 ['filter', 'FILTER_SRAM_TRACE.csv', 'FILTER_DRAM_TRACE.csv'],
                 ['ofmap', 'OFMAP_DRAM_TRACE.csv', 'OFMAP_SRAM_TRACE.csv']]
 skip_already_done = False
+skip_graph = True
 
 def main():
     ## set up
@@ -55,9 +56,10 @@ def main():
         get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file) # writes to csv
         
         ## GRAPH
-        fig = create_graphs.graph(lifetime_csv_file, layer_name, project_name)
-        fig.savefig(output_graph)
-        plt.close()
+        if not skip_graph:
+            fig = create_graphs.graph(lifetime_csv_file, layer_name, project_name)
+            fig.savefig(output_graph)
+            plt.close()
 
         print('# DONE ALL')
 
@@ -78,7 +80,7 @@ def get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file):
         max="max"
     )
     unique_addresses = df.groupby("data_type")["addr"].nunique()
-
+    num_lifetimes = df['data_type'].value_counts()
     aggregate_data = {
         'ifmap': [],
         'filter': [],
@@ -95,8 +97,9 @@ def get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file):
         aggregate_data[key].append(freq_data[key][2])
         aggregate_data[key].append(freq_data[key][3])
         aggregate_data[key].append(unique_addresses[key])
+        aggregate_data[key].append(num_lifetimes[key])
 
-    headers = ['subdivision','lifetime avg','lifetime median','lifetime 90th%','lifetime max','read freq','write freq','num reads','num writes','unique addresses']
+    headers = ['subdivision','lifetime avg','lifetime median','lifetime 90th%','lifetime max','read freq','write freq','num reads','num writes','unique addresses','num_lifetimes']
 
     with open(aggregate_csv_file, 'w') as f:
         writer = csv.writer(f, delimiter=',')
