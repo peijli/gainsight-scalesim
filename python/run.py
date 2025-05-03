@@ -15,7 +15,15 @@ trace_list = [  ['ifmap', 'IFMAP_SRAM_TRACE.csv', 'IFMAP_DRAM_TRACE.csv'],
 skip_already_done = False
 skip_graph = True
 
-def main():
+def main() -> None:
+    """Main entry point for processing SCALE-Sim traces and generating GainSight data.
+
+    Parses command-line arguments, processes each layer's memory traces to extract lifetimes,
+    aggregates statistics, and (optionally) generates graphs for each layer.
+
+    Returns:
+        None
+    """
     ## set up
     args = parse_args()
     src_dir = args.source
@@ -66,12 +74,18 @@ def main():
     return
 
 
-#######
-# Purpose: parses lifetimes in csv file and returns aggregate data, per data type (ifmap, ofmap, filter)
-# input: path to csv file; frequencies from parse_lifetimes
-# output: dictionary
-#######
-def get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file):
+
+def get_aggregate(lifetime_csv_file: str, freq_data: dict, aggregate_csv_file: str) -> None:
+    """Parse lifetimes CSV and frequency data to compute aggregate statistics per data type.
+
+    Args:
+        lifetime_csv_file (str): Path to the CSV file with address-level lifetimes.
+        freq_data (dict): Dictionary with frequency and access statistics from parse_lifetimes.
+        aggregate_csv_file (str): Path to output CSV for aggregate statistics.
+
+    Returns:
+        None
+    """
     df = pd.read_csv(lifetime_csv_file, header=None, names=["data_type", "addr", "lifetime"])
     stats = df.groupby("data_type")["lifetime"].agg(
         mean="mean",
@@ -111,12 +125,13 @@ def get_aggregate(lifetime_csv_file, freq_data, aggregate_csv_file):
             
     return
 
-#######
-# Purpose: parses command line arguments
-# input:
-# output: argparse object with parsed variables
-#######
-def parse_args():
+
+def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments for the run.py script.
+
+    Returns:
+        argparse.Namespace: Parsed arguments with source and output_dir attributes.
+    """
     parser = argparse.ArgumentParser(prog='run.py')
     parser.add_argument('-s', '--source',  required=True,
                     help="Path to folder with layer subdirs.",

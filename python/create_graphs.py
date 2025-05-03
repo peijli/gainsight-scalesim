@@ -1,3 +1,8 @@
+"""
+create_graphs.py
+
+Module for generating data lifetime distribution graphs from processed SCALE-Sim traces.
+"""
 import argparse
 import numpy as np
 import os
@@ -9,7 +14,14 @@ import matplotlib.pyplot as plt
 output_dir = 'output/'
 bin_size = 10
 
-def main():
+def main() -> None:
+    """Main entry point for generating graphs from lifetime CSV data.
+
+    Parses command-line arguments and generates graphs for the specified layer's data lifetimes.
+
+    Returns:
+        None
+    """
     ## set up
     args = parse_args()
     csv_file = args.file
@@ -30,7 +42,17 @@ def main():
 # input: csv file, output name
 # output: Figure object
 #######
-def graph(csv_file, layer: str, addt_title: str):
+def graph(csv_file: str, layer: str, addt_title: str) -> plt.Figure:
+    """Generate histogram plots of data lifetimes for each memory type in a layer.
+
+    Args:
+        csv_file (str): Path to the CSV file containing lifetime data.
+        layer (str): Name of the layer being analyzed.
+        addt_title (str): Additional title string for the plot.
+
+    Returns:
+        matplotlib.figure.Figure: The generated figure object.
+    """
     plot_types = ['ifmap', 'filter', 'ofmap']  # change if less than 3 data buffers; default is ifmap, filter, ofmap
     fig, ax = plt.subplots(len(plot_types), 1, figsize=(10, 5 * len(plot_types)))
 
@@ -64,7 +86,12 @@ def graph(csv_file, layer: str, addt_title: str):
 # input:
 # output: argparse object with parsed variables
 #######
-def parse_args():
+def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments for the create_graphs.py script.
+
+    Returns:
+        argparse.Namespace: Parsed arguments with file, output, and layer attributes.
+    """
     parser = argparse.ArgumentParser(prog='create_graphs.py')
     parser.add_argument('-f', '--file')
     parser.add_argument('-o', '--output')

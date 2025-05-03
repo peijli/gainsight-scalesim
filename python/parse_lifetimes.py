@@ -1,3 +1,8 @@
+"""
+parse_lifetimes.py
+
+Module for parsing SCALE-Sim memory access traces to extract data lifetimes and access statistics.
+"""
 import argparse
 import numpy as np
 import os
@@ -15,7 +20,15 @@ trace_list = [  ['ifmap', 'IFMAP_SRAM_TRACE.csv', 'IFMAP_DRAM_TRACE.csv'],
                 ['ofmap', 'OFMAP_DRAM_TRACE.csv', 'OFMAP_SRAM_TRACE.csv']]
 skip_already_generated = False
 
-def main():
+def main() -> None:
+    """Main entry point for parsing memory lifetimes from SCALE-Sim traces.
+
+    Parses command-line arguments and processes the specified source directory to extract
+    memory lifetimes and access statistics, writing results to output files.
+
+    Returns:
+        None
+    """
     ## set up
     args = parse_args()
     src_dir = args.source
@@ -29,12 +42,16 @@ def main():
 
     return
 
-#######
-# Purpose: essentially main() function, used directly in subcall from run.py
-# input: src_dir; output_dir
-# output: dictionary with (data_type, [read_freq, write_freq]) pairs
-#######
-def parse_lifetimes(src_dir, output_dir):
+def parse_lifetimes(src_dir: str, output_dir: str) -> dict:
+    """Parse SCALE-Sim memory access traces to extract data lifetimes and access statistics.
+
+    Args:
+        src_dir (str): Path to the directory containing layer trace files.
+        output_dir (str): Path to the output directory for processed results.
+
+    Returns:
+        dict: Dictionary with (data_type, [read_freq, write_freq, ...]) pairs for each memory type.
+    """
     compute_report = os.path.dirname(src_dir) + '/COMPUTE_REPORT.csv'
     access_report = os.path.dirname(src_dir) + '/DETAILED_ACCESS_REPORT.csv'
     layer_name = os.path.basename(src_dir)
@@ -107,12 +124,17 @@ def parse_lifetimes(src_dir, output_dir):
 
     return aggregate_data
 
-#######
-# Purpose: finds all accesses to all addresses contained in those two files
-# input: filename of DRAM or SRAM trace
-# output: dictionary containing (address, [accesses]) pairs; total cycles; read/write cycles
-#######
-def create_access_list(filename, data_type: str):
+
+def create_access_list(filename: str, data_type: str) -> tuple[dict, int]:
+    """Parse a memory trace file to extract access cycles for each address.
+
+    Args:
+        filename (str): Path to the trace CSV file.
+        data_type (str): Type of data buffer (ifmap, filter, ofmap).
+
+    Returns:
+        tuple[dict, int]: Dictionary mapping addresses to access cycles, and total active cycles.
+    """
     active_cycles = 0 # for computing r/w frequency later
     accesses = {} # key=address, values=cycle numbers
 
@@ -145,12 +167,17 @@ def create_access_list(filename, data_type: str):
                 active_cycles += 1
     return accesses, active_cycles
 
-#######
-# Purpose: parses read access and write access list simultaneously to find local lifetimes
-# input: dictionaries containing reads and writes, after calling create_access_list
-# output: dictionary containing (address, [lifetimes]) pairs
-#######
-def find_lifetimes(reads, writes):
+
+def find_lifetimes(reads: dict, writes: dict) -> dict:
+    """Compute lifetimes for each address based on read and write access cycles.
+
+    Args:
+        reads (dict): Dictionary mapping addresses to read cycles.
+        writes (dict): Dictionary mapping addresses to write cycles.
+
+    Returns:
+        dict: Dictionary mapping addresses to lists of lifetimes (in cycles).
+    """
     lifetimes = {}
     for addr in writes:
         if (addr not in reads):
@@ -187,12 +214,17 @@ def find_lifetimes(reads, writes):
     
     return lifetimes
 
-#######
-# Purpose: converts dictionary of lifetimes dictionaries to csv
-# input: dictionary of (data_type, dict) pairs, with dictionaries containing (address, [lifetimes]) pairs; csv file to write
-# output: none
-#######
-def export_lifetimes(lifetimes, csvfile):
+
+def export_lifetimes(lifetimes: dict, csvfile: str) -> None:
+    """Export lifetimes dictionary to a CSV file.
+
+    Args:
+        lifetimes (dict): Dictionary of (data_type, {address: [lifetimes]}) pairs.
+        csvfile (str): Path to the output CSV file.
+
+    Returns:
+        None
+    """
     with open(csvfile, 'w') as f:
         writer = csv.writer(f, delimiter=',')
         for key in lifetimes:
@@ -202,12 +234,19 @@ def export_lifetimes(lifetimes, csvfile):
                 for lifetime in dictionary[addr]:
                     writer.writerow(np.append(row, str(lifetime)))
 
-#######
-# Purpose: get read/write frequencies using COMPUTE_REPORT (scale_sim) and active cycles (this script)
-# input: COMPUTE_REPORT; layer num; read active cycles; write active cycles
-# output: list[read_freq, write_freq]
-#######                
-def get_freq(compute_report, layer, read_active_cycles, write_active_cycles):
+          
+def get_freq(compute_report: str, layer: int, read_active_cycles: int, write_active_cycles: int) -> list:
+    """Compute read/write frequencies using SCALE-Sim COMPUTE_REPORT and active cycles.
+
+    Args:
+        compute_report (str): Path to the COMPUTE_REPORT.csv file.
+        layer (int): Layer number to analyze.
+        read_active_cycles (int): Number of cycles with read accesses.
+        write_active_cycles (int): Number of cycles with write accesses.
+
+    Returns:
+        list: [read_freq, write_freq] as percentages of total cycles.
+    """
     freq_data = [0.0, 0.0] # placeholder values
     total_cycles = 0
 
@@ -223,12 +262,13 @@ def get_freq(compute_report, layer, read_active_cycles, write_active_cycles):
 
     return freq_data
 
-#######
-# Purpose: parses command line arguments
-# input:
-# output: argparse object with parsed variables
-#######
-def parse_args():
+
+def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments for the parse_lifetimes.py script.
+
+    Returns:
+        argparse.Namespace: Parsed arguments with source and output_dir attributes.
+    """
     parser = argparse.ArgumentParser(prog='parse_lifetimes.py')
     parser.add_argument('-s', '--source')
     parser.add_argument('-o', '--output_dir')
