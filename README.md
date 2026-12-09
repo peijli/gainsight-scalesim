@@ -2,6 +2,14 @@
 
 This repository is our fork of the SCALE-Sim-v2 project, which is a simulator for evaluating the performance of deep learning accelerators, as a backend for the GainSight profiler.
 
+> [!important]
+> **Relationship to SCALE-Sim v2.** The `scale-sim-v2/` directory contains a vendored copy of [SCALE-Sim v2](https://github.com/scalesim-project/scale-sim-v2) by the SCALE-Sim Project, imported from upstream commit [`213cd1b`](https://github.com/scalesim-project/scale-sim-v2/commit/213cd1b) (February 2025).
+> GainSight modified `scalesim/scale.py` to keep the memory access traces, and added GainSight-specific configuration and topology files. Everything else under `scale-sim-v2/` is unchanged upstream code.
+> This repository was started as a standalone repository rather than a GitHub fork, so it does not share git history with upstream.
+>
+> SCALE-Sim v2 is distributed under the MIT License, Copyright (c) 2024 SCALE-Sim Project; see [`scale-sim-v2/LICENSE`](scale-sim-v2/LICENSE).
+> All credit for the simulator itself goes to the SCALE-Sim authors. Please cite their work (see [Citation](#citation)) whenever you use this backend.
+
 ## Description
 This repo contains the files to run the scale-sim-v2-based backend for the GainSight profiler. In python/, you will find the relevant scripts that process the data from scale-sim. In scale-sim-v2/ you will find a near-vanilla installation of the scale-sim-v2 project (see Installation for information on necessary changes). 
 For more information on scale-sim, please see the original repo: https://github.com/scalesim-project/scale-sim-v2
