@@ -17,7 +17,7 @@ For more information on scale-sim, please see the original repo: https://github.
 ## Installation
 Clone the gainsight-scalesim repo:
 ```
-git clone https://code.stanford.edu/tambe-lab/gainsight-scalesim
+git clone https://github.com/peijli/gainsight-scalesim
 ```
 If you are not using the included scale-sim files, you need to clone the scale-sim-v2 repo separately:
 
