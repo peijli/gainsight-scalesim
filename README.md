@@ -15,6 +15,13 @@ This repo contains the files to run the scale-sim-v2-based backend for the GainS
 For more information on scale-sim, please see the original repo: https://github.com/scalesim-project/scale-sim-v2
 
 ## Installation
+
+> [!note]
+> **Inside GainSight**, no separate installation is needed. [GainSight's `pyproject.toml`](https://github.com/peijli/gainsight/blob/master/pyproject.toml) installs `scale-sim-v2/` from this checkout in editable mode, together with the dependencies of the scripts in `python/`, when you run `uv sync` in the GainSight repository root (see the [installation guide](https://github.com/peijli/gainsight/wiki/Installation#7-install-python-dependencies)).
+> Do not install `scalesim` from PyPI for GainSight: that is upstream SCALE-Sim v2 without GainSight's change that keeps the memory access traces.
+>
+> The steps below are for using this repository on its own.
+
 Clone the gainsight-scalesim repo:
 ```
 git clone https://github.com/peijli/gainsight-scalesim
